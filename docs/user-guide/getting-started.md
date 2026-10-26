@@ -25,9 +25,12 @@ This scaffolds a complete Django project with:
 - `Dockerfile` -- Production-ready container image
 - `docker-compose.yaml` -- Local development services
 - `prek.toml` -- Linting and formatting hooks
-- `pyproject.toml` -- Project metadata and dependencies
+- `pyproject.toml` -- Project metadata, dependencies, and pixi tasks
 - `.env` template -- Environment variable management
 - Pydantic-settings based configuration classes
+- `AGENTS.md` -- entry point for AI coding agents
+- `.agents/skills/` -- built-in agent skills (`ddx`, `pixi`, `code-standards`)
+- `docs/` and `zensical.toml` -- a developer guide site (`pixi run docs`)
 
 ### Use a Profile
 
@@ -140,6 +143,7 @@ ddx --help                 # Top-level help
 | Create test factory | `ddx create factory-boy [--model app.Model]` |
 | Create seed command | `ddx create seed-command [--model app.Model]` |
 | Manage secrets | `ddx settings secrets {init,list,verify}` |
+| Manage agent skills | `ddx skill {add,remove,list}` |
 | Deploy | `ddx deployment docker-compose generate` |
 
 ## Create a Test Factory
@@ -169,5 +173,6 @@ existing declarations — including manual edits — untouched.
 - [Sentry](sentry.md) -- Set up error monitoring and tracing
 - [Database Management](databases.md) -- Set up databases
 - [Cache Management](caching.md) -- Set up caches
+- [Managing Skills](skills.md) -- Install project-scoped AI agent skills
 - [Architecture Overview](../developer-guide/architecture.md) -- Understand how djdevx is built
 - [CLI Full Manual](../cli/manual.md) -- Full command reference

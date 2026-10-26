@@ -27,6 +27,9 @@ streamline your workflow and make development enjoyable.
   Beat daemon.
 - **Secrets & Configuration** — Manage environment variables, secrets, and
   settings across dev and production environments using pydantic-settings.
+- **Agent Skills** — Install project-scoped AI coding-agent skills (`ddx`,
+  `pixi`, `code-standards`) and scaffold an `AGENTS.md` plus a developer guide
+  into new projects.
 - **Customizable Templates** — Leverage pre-configured Jinja2 templates for
   common Django use cases.
 - **Shell Autocompletion** — Tab-complete package, feature, framework, database,
@@ -55,6 +58,7 @@ ddx packages add whitenoise
 | [Scheduling](user-guide/scheduling.md) | Add and manage periodic task schedulers |
 | [Local Development](user-guide/dev.md) | Run the dev environment natively with pixi |
 | [Managing Settings](user-guide/managing-settings.md) | Configure secrets, config vars, and environment |
+| [Managing Skills](user-guide/skills.md) | Install project-scoped AI agent skills |
 | [Content Security Policy](user-guide/content-security-policy.md) | Configure strict CSP defaults, directives, and nonces |
 | [Deployment](user-guide/deployment.md) | Generate Docker Compose / Kubernetes manifests |
 | [CLI Full Manual](cli/manual.md) | Auto-generated command reference |
@@ -79,6 +83,7 @@ ddx packages add whitenoise
 | [Pydantic Settings](developer-guide/pydantic-settings.md) | Settings architecture and SettingCollector |
 | [URL Architecture](developer-guide/url-architecture.md) | URL auto-registration |
 | [Extensions Architecture](developer-guide/extensions-architecture.md) | Server-only extension modules under `applications/extensions/` |
+| [Skills Architecture](developer-guide/skills-architecture.md) | Skills as installables, the `skills` companion field, and `ddx new` integration |
 | [Testing](developer-guide/testing.md) | Test patterns and conventions |
 | [Code Standards](developer-guide/code-standards.md) | Coding conventions and style |
 

@@ -33,11 +33,18 @@
 - **Sub-command groups**: Each group of related commands is a directory with
   `__init__.py` exposing a `typer.Typer()` as `app`; standalone commands
   (`version`, `requirement`) are single-file modules
+- **Agent skills**: built-in AI agent skills are installables under
+  `djdevx/providers/skills/` — `_base.py` (`BaseSkill`, `SKILL` kind),
+  `_registry.py` (`SKILL_REGISTRY`), `__init__.py` (the `domain_app`-built
+  `add`/`remove`/`list` CLI), `bootstrap.py` (default-skill install for
+  `ddx new`), and one `<name>/` provider whose files live under
+  `templates/.agents/skills/<name>/`. They are tracked under `Section.SKILLS`,
+  and their plain-Markdown bundles are copied verbatim
 - Installable categories (`providers/packages/`, `providers/features/`,
-  `providers/frameworks/`, `providers/database/`, `providers/cache/`) follow
-  the factory pattern: `__init__.py` (a `domain_app(...)` declaration built by
-  `cli/factory.py`), `_base.py` (thin `Provider` subclass pinning the kind),
-  `_registry.py` (Registry instance)
+  `providers/frameworks/`, `providers/database/`, `providers/cache/`,
+  `providers/skills/`) follow the factory pattern: `__init__.py` (a
+  `domain_app(...)` declaration built by `cli/factory.py`), `_base.py` (thin
+  `Provider` subclass pinning the kind), `_registry.py` (Registry instance)
 - Each concrete installable lives in its own subdirectory with an
   `@register`-decorated class extending the category base
 - **Shared types**: cross-module data types in `utils/types/` (e.g. `pixi_types.py`); module-specific types stay local (e.g. `installable/models.py`)
@@ -57,7 +64,7 @@
 - Five categories: packages (`BasePackage`), features (`BaseFeature`),
   frameworks (`BaseFramework`), database (`BaseDatabase`), cache (`BaseCache`)
 - Declare class attributes: `name`, `display_name`, `pixi_packages`,
-  `peer_pixi_packages`, `needs`, `variants`, `exclusive_variants`,
+  `peer_pixi_packages`, `needs`, `skills`, `variants`, `exclusive_variants`,
   `install_params`, `files_to_remove`, `folders_to_remove`,
   `restore_on_remove`, `secret_generators`
 - Use `@register` decorator from the category's `_registry.py` — no manual
@@ -192,7 +199,8 @@ by_app = group_models_by_app(chosen, available)
 - `ProjectTracking` is the single tracking entry point — it owns the
   `djdevx.toml` document and provides section-scoped operations
 - Sections are `Section` enum members (`Section.PACKAGES`, `Section.FEATURES`,
-  `Section.FRAMEWORKS`, `Section.DATABASE`, `Section.CACHE`)
+  `Section.FRAMEWORKS`, `Section.DATABASE`, `Section.CACHE`,
+  `Section.TASK_QUEUE`, `Section.SCHEDULER`, `Section.SKILLS`)
 - `TrackingOps(section)` wraps `ProjectTracking` for the installable lifecycle
 - `PixiOps` wraps `pixi add` / `pixi remove` for the installable lifecycle
 - `PixiRunner` is the low-level pixi process runner; Django `manage.py` commands

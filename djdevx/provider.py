@@ -30,6 +30,7 @@ DATABASE_KIND = InstallableKind("database", Section.DATABASE)
 CACHE_KIND = InstallableKind("cache", Section.CACHE)
 TASK_QUEUE_KIND = InstallableKind("task-queue", Section.TASK_QUEUE)
 SCHEDULER_KIND = InstallableKind("scheduler", Section.SCHEDULER)
+SKILL_KIND = InstallableKind("skill", Section.SKILLS)
 
 
 class Provider(Installable):

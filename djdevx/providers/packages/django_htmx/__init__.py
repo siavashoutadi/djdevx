@@ -12,6 +12,7 @@ class DjangoHtmxPackage(BasePackage):
     name: str = "django-htmx"
     display_name: str = "Django HTMX"
     pixi_packages: list[PixiPackageSpec] = [PixiPackageSpec("django-htmx")]
+    skills: list[str] = ["htmx"]
 
     @property
     def _base_template_path(self) -> Path:

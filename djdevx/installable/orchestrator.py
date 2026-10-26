@@ -5,7 +5,7 @@ from typing import Any
 
 from ..utils.console import prompts
 from djdevx.core.console import print_console
-from ..utils.tracking import ProjectTracking
+from ..utils.tracking import ProjectTracking, Section
 
 from .registry import REGISTRIES
 from .resolver import resolve
@@ -52,6 +52,8 @@ def _check_not_needed(installable, name: str) -> bool:
 
 def _auto_install_needs(needs: list[InstallableRef], verbose: bool) -> None:
     """Resolve and install unmet dependencies recursively."""
+    if not needs:
+        return
     project = ProjectTracking()
     for ref in needs:
         cls = resolve(ref)
@@ -61,6 +63,32 @@ def _auto_install_needs(needs: list[InstallableRef], verbose: bool) -> None:
         print_console.step(f"Installing required dependency: {ref.name}")
         add_installable(cls, ref.name, verbose=verbose)
         print_console.step_done(f"Installed required dependency: {ref.name}")
+
+
+def _auto_install_skills(skills: list[str], verbose: bool) -> None:
+    """Resolve and install unmet companion skills (weak link)."""
+    if not skills:
+        return
+    from ..providers.skills._registry import SKILL_REGISTRY
+
+    project = ProjectTracking()
+    for name in skills:
+        if project.is_installed(Section.SKILLS, name):
+            continue
+        try:
+            cls = SKILL_REGISTRY.get(name)
+        except KeyError:
+            print_console.warning(f"Unknown skill '{name}'. Skipping.")
+            continue
+        print_console.step(f"Installing companion skill: {name}")
+        add_installable(cls, name, verbose=verbose)
+        print_console.step_done(f"Installed companion skill: {name}")
+
+
+def _auto_install(installable, verbose: bool) -> None:
+    """Install unmet hard dependencies (``needs``) and companion skills."""
+    _auto_install_needs(installable.needs, verbose)
+    _auto_install_skills(installable.skills, verbose)
 
 
 def select_installable(cls, label: str) -> list[str] | None:
@@ -202,7 +230,7 @@ def add_installable(
     name = InstallableConfig.normalize_name(name)
     installable = cls(verbose=verbose)
 
-    _auto_install_needs(installable.needs, verbose)
+    _auto_install(installable, verbose)
 
     if installable.exclusive_variants and installable.variants:
         return _add_exclusive_variant(
@@ -241,7 +269,7 @@ def _add_exclusive_variant(
         return False
 
     variant = installable.variants[provider]
-    _auto_install_needs(variant.needs, verbose)
+    _auto_install(variant, verbose)
 
     with print_console.step_group(
         f"Installing {installable.display_name}...",
@@ -268,7 +296,7 @@ def _add_additive_variants(
 
     for rv_name, rv in installable.variants.items():
         if rv.required and rv_name not in installed:
-            _auto_install_needs(rv.needs, verbose)
+            _auto_install(rv, verbose)
             installable.reset_state()
             with print_console.step_group(
                 f"Installing {installable.display_name} ({rv.display_name})...",
@@ -297,7 +325,7 @@ def _add_additive_variants(
                 )
                 continue
             variant = installable.variants[var_name]
-            _auto_install_needs(variant.needs, verbose)
+            _auto_install(variant, verbose)
             installable.reset_state()
             with print_console.step_group(
                 f"Installing {installable.display_name} ({variant.display_name})...",
@@ -326,7 +354,7 @@ def _add_additive_variants(
             )
             return False
         variant = installable.variants[provider]
-        _auto_install_needs(variant.needs, verbose)
+        _auto_install(variant, verbose)
         installable.reset_state()
         with print_console.step_group(
             f"Installing {installable.display_name} ({variant.display_name})...",
@@ -341,7 +369,7 @@ def _add_additive_variants(
         if selected:
             for var_name in selected:
                 variant = installable.variants[var_name]
-                _auto_install_needs(variant.needs, verbose)
+                _auto_install(variant, verbose)
                 installable.reset_state()
                 with print_console.step_group(
                     f"Installing {installable.display_name} ({variant.display_name})...",

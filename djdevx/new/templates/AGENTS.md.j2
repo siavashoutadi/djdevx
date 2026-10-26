@@ -1,0 +1,63 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this project. This file is deliberately
+short: it is the entry point, not the whole manual. The detailed guidance lives
+in the project skills under `.agents/skills/` — every skill is self-contained,
+so you do not need to read the `docs/` site to work here.
+
+## Start here
+
+- **Project:** {{ project_name }} — {{ project_description }}
+- **Skills:** reusable, self-contained agent instructions in
+  [`.agents/skills/`](.agents/skills/)
+
+## Non-negotiable rules
+
+1. **Use `ddx` for anything Django.** Install and remove packages, features,
+   frameworks, databases, caches, task queues, and schedulers with the `ddx`
+   CLI — never by editing `INSTALLED_APPS`, `MIDDLEWARE`, or `djdevx.toml` by
+   hand. See the `ddx` skill.
+2. **Use `pixi` for dependencies and running commands.** See the `pixi` skill.
+3. **Never hardcode secrets.** Declare them as `SecretStr` fields and manage
+   them with `ddx settings secrets`. See the `code-standards` skill.
+4. **Do not edit generated files** under `settings/packages/` or
+   `urls/packages/`; they are owned by `ddx`. Put your own code in
+   `settings/apps/` and `urls/apps/`.
+5. **Follow the code standards.** See the `code-standards` skill.
+
+## Progressive disclosure
+
+Load the details you need, in this order:
+
+1. This file — the rules above.
+2. **`.agents/skills/code-standards/`** — the self-contained standards and
+   developer guide:
+   - `SKILL.md` — standards (tooling, style, Django conventions, tests, commits)
+   - `project-structure.md`, `settings-and-config.md`, `urls.md`,
+     `commands.md`, `testing.md`
+3. **`.agents/skills/ddx/`** — the `ddx` CLI reference.
+4. **`.agents/skills/pixi/`** — dependencies, tasks, and environments.
+
+## Human documentation
+
+A human-facing developer guide (the same content, rendered as a site) lives
+under `docs/`:
+
+- [`docs/developer-guide/index.md`](docs/developer-guide/index.md)
+- [Project structure](docs/developer-guide/project-structure.md)
+- [Settings & config](docs/developer-guide/settings-and-config.md)
+- [URLs](docs/developer-guide/urls.md)
+- [Commands & tasks](docs/developer-guide/commands.md)
+- [Testing](docs/developer-guide/testing.md)
+- [Code standards](docs/developer-guide/code-standards.md)
+
+## Verifying your work
+
+```bash
+pixi run migrate     # apply migrations
+pixi run runserver   # run the dev server
+pixi run test        # run the test suite
+pixi run docs        # serve the documentation locally
+```
+
+Run the tests and the linters before considering a change complete.

@@ -28,6 +28,7 @@ $ djdevx [OPTIONS] COMMAND [ARGS]...
 * `scheduler`: Manage schedulers
 * `settings`: Manage project secrets and configs
 * `dev`: Manage the local development environment
+* `skill`: Install AI agent skills
 * `deployment`: Generate deployment manifests
 
 ## djdevx version
@@ -1374,6 +1375,79 @@ $ djdevx dev scheduler purge [OPTIONS]
 
 * `--help`: Show this message and exit.
 
+## djdevx skill
+
+Install AI agent skills
+
+**Usage**:
+
+```console
+$ djdevx skill [OPTIONS] COMMAND [ARGS]...
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+**Commands**:
+
+* `list`: List all available providers in a table.
+* `add`: Install a provider.
+* `remove`: Remove a provider.
+
+## djdevx skill list
+
+List all available providers in a table.
+
+**Usage**:
+
+```console
+$ djdevx skill list [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
+
+## djdevx skill add
+
+Install a provider.
+
+**Usage**:
+
+```console
+$ djdevx skill add [OPTIONS] [name]
+```
+
+**Arguments**:
+
+* `name <str>`: Skill name to install
+
+**Options**:
+
+* `-p, --provider <str>`: Variant/provider name
+* `-v, --verbose`: Show full pixi output
+* `--help`: Show this message and exit.
+
+## djdevx skill remove
+
+Remove a provider.
+
+**Usage**:
+
+```console
+$ djdevx skill remove [OPTIONS] [name]
+```
+
+**Arguments**:
+
+* `name <str>`: Skill name to remove
+
+**Options**:
+
+* `-p, --provider <str>`: Variant/provider to remove
+* `-v, --verbose`: Show full pixi output
+* `--help`: Show this message and exit.
 
 ## djdevx deployment
 

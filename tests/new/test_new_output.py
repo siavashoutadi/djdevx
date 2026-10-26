@@ -41,6 +41,9 @@ class FakePixi:
     def add_package(self, pkg, feature=None):
         self.calls.append((pkg, feature))
 
+    def add_pypi_package(self, pkg, pixi_feature=None):
+        self.calls.append((pkg, pixi_feature))
+
     @staticmethod
     def _extract_package_name(pkg):
         for sep in ("~", "<", ">", "=", "!", "@"):

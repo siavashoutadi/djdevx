@@ -15,6 +15,7 @@ from ..utils.generators import generate_random_password
 from ..utils.templates.manager import TemplateManager
 from ..installable.ops.format import format_all_files_in_project
 from ..requirement import verify as requirement_check
+from ..providers.skills.bootstrap import install_all_builtin_skills
 from ..profiles.loader import (
     autocomplete_profile,
     load_answers,
@@ -160,6 +161,8 @@ def new(
 
         install_dependencies(dest_dir, step=step)
 
+        install_all_builtin_skills(dest_dir, step=step)
+
         if profile_model is not None:
             _install_profile_items(
                 dest_dir, profile_model, answers_model, verbose=verbose, step=step
@@ -204,6 +207,10 @@ def install_dependencies(project_root: Path, step: NestedStep | None = None):
         for pkg in dev_dependencies:
             pixi.add_package(pkg, feature="dev")
             group.ok(f"{PixiRunner._extract_package_name(pkg)} is installed")
+
+        # zensical is PyPI-only, so it is added as a PyPI dependency.
+        pixi.add_pypi_package("zensical", pixi_feature="dev")
+        group.ok("zensical is installed")
     finally:
         if step is None:
             group.done()

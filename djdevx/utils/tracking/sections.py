@@ -13,3 +13,4 @@ class Section(StrEnum):
     CACHE = "cache"
     TASK_QUEUE = "task-queue"
     SCHEDULER = "scheduler"
+    SKILLS = "skills"

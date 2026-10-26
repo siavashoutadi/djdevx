@@ -75,6 +75,10 @@ ddx
 │   ├── task-queue {init,reset,purge}        # pixi-native celery worker daemon
 │   ├── scheduler {init,reset,purge}         # pixi-native celery beat daemon
 │   └── otel {init,reset,purge}              # pixi-native otel collector + OpenObserve
+├── skill
+│   ├── add [NAMES ...]                      # Install built-in agent skills (multi)
+│   ├── remove [NAMES ...]                   # Remove installed agent skills (multi)
+│   └── list                                 # List skills (check/cross table)
 └── deployment
     └── docker-compose {generate,verify}
 ```

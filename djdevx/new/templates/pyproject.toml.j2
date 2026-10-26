@@ -16,6 +16,9 @@ python = ">={{ python_version }}"
 runserver = "python manage.py runserver 0.0.0.0:8000"
 migrate = "python manage.py migrate"
 shell = "python manage.py shell"
+test = "python manage.py test"
+docs = "zensical serve"
+docs-build = "zensical build --clean"
 
 [tool.pixi.feature.dev.activation.env]
 DEBUG = "True"

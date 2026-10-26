@@ -39,10 +39,20 @@ DATABASE = InstallableKind("database", Section.DATABASE)
 CACHE = InstallableKind("cache", Section.CACHE)
 TASK_QUEUE = InstallableKind("task-queue", Section.TASK_QUEUE)
 SCHEDULER = InstallableKind("scheduler", Section.SCHEDULER)
+SKILL = InstallableKind("skill", Section.SKILLS)
 
 KIND_BY_SECTION: dict[Section, InstallableKind] = {
     kind.section: kind
-    for kind in (PACKAGE, FEATURE, FRAMEWORK, DATABASE, CACHE, TASK_QUEUE, SCHEDULER)
+    for kind in (
+        PACKAGE,
+        FEATURE,
+        FRAMEWORK,
+        DATABASE,
+        CACHE,
+        TASK_QUEUE,
+        SCHEDULER,
+        SKILL,
+    )
 }
 
 
@@ -65,7 +75,13 @@ class InstallableRef:
 
 
 class InstallableConfig(BaseModel):
-    """Shared configuration for all installables — single source of truth."""
+    """Shared configuration for all installables — single source of truth.
+
+    ``needs`` are hard dependencies (auto-installed first, and their removal is
+    blocked while this installable remains). ``skills`` is a weak companion
+    link: the named agent skills are auto-installed alongside this item, but
+    are neither removed with it nor blocked from individual removal.
+    """
 
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
 
@@ -79,6 +95,7 @@ class InstallableConfig(BaseModel):
     template_path: str = ""
     install_params: list[InstallParam] = Field(default_factory=list)
     needs: list[InstallableRef] = Field(default_factory=list)
+    skills: list[str] = Field(default_factory=list)
     secret_generators: dict[str, Callable] = Field(default_factory=dict)
     files_to_remove: list[str] = Field(default_factory=list)
     folders_to_remove: list[str] = Field(default_factory=list)
@@ -89,6 +106,11 @@ class InstallableConfig(BaseModel):
     @classmethod
     def _normalize_name(cls, value: str) -> str:
         return value.replace("_", "-")
+
+    @field_validator("skills")
+    @classmethod
+    def _normalize_skill_names(cls, value: list[str]) -> list[str]:
+        return [name.replace("_", "-") for name in value]
 
     @staticmethod
     def normalize_name(name: str) -> str:

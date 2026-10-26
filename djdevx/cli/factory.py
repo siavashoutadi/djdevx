@@ -13,6 +13,7 @@ import typer
 from ..utils.console import prompts
 from djdevx.core.console import print_console
 from djdevx.core.discovery import discover_and_register
+from djdevx.core.paths import ProjectStructure
 from ..installable.list_table import build_list_table
 from ..installable.orchestrator import add_installable, remove_installable
 from ..installable.ops.tracking import (
@@ -34,6 +35,7 @@ def domain_app(
     single: bool = False,
     supports_provider: bool = False,
     supports_multi: bool = False,
+    require_project: bool = False,
 ) -> typer.Typer:
     """Create a complete Typer sub-app (add / remove / list) for a domain.
 
@@ -60,6 +62,9 @@ def domain_app(
     supports_multi : bool
         If True, add/remove support multi-select with ``is_multi`` error
         handling (packages, features).
+    require_project : bool
+        If True, every command requires running inside a djdevx-managed
+        project (a ``djdevx.toml`` reachable from CWD).
     """
     discover_and_register(discover_path, discover_name)
 
@@ -69,10 +74,20 @@ def domain_app(
 
     app = typer.Typer(no_args_is_help=True)
 
+    def _ensure_project() -> None:
+        if not require_project:
+            return
+        try:
+            ProjectStructure()
+        except RuntimeError:
+            print_console.info("Not in a djdevx project. Run `ddx new` first.")
+            raise typer.Exit(code=1)
+
     # ------------------------------------------------------------------ list
     @app.command(name="list")
     def list_cmd() -> None:
         """List all available providers in a table."""
+        _ensure_project()
         build_list_table(base, label_title)
 
     # ------------------------------------------------------------------- add
@@ -99,6 +114,7 @@ def domain_app(
         ] = False,
     ) -> None:
         """Install a provider."""
+        _ensure_project()
         if single:
             installed = get_installed_names(base)
             if installed:
@@ -176,6 +192,7 @@ def domain_app(
         ] = False,
     ) -> None:
         """Remove a provider."""
+        _ensure_project()
         if single:
             installed = get_installed_names(base)
             if not installed:

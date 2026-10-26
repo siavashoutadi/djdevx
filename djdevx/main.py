@@ -17,6 +17,7 @@ from .providers.task_queue import app as task_queue_app
 from .providers.scheduler import app as scheduler_app
 from .settings import app as settings_app
 from .dev import app as dev_app
+from .providers.skills import app as skills_app
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -38,6 +39,7 @@ app.add_typer(
 app.add_typer(scheduler_app, name="scheduler", help="Manage schedulers")
 app.add_typer(settings_app, name="settings", help="Manage project secrets and configs")
 app.add_typer(dev_app, name="dev", help="Manage the local development environment")
+app.add_typer(skills_app, name="skill", help="Install AI agent skills")
 app.add_typer(deploy_app, name="deployment", help="Generate deployment manifests")
 
 if __name__ == "__main__":
