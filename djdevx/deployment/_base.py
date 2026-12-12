@@ -3,10 +3,9 @@
 import inspect
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Annotated, Any, Optional
 
 import typer
-from typing_extensions import Annotated
 
 from djdevx.core.console import print_console
 from djdevx.core.paths import ProjectStructure

@@ -248,8 +248,7 @@ Never use `typer.Option(prompt=...)` — always use the `prompts` wrappers.
 
 ```python
 import typer
-from typing import Optional
-from typing_extensions import Annotated
+from typing import Annotated, Optional
 from djdevx.utils.console import prompts
 
 def my_command(

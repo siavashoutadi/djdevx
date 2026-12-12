@@ -16,6 +16,16 @@
 
 > Read the [Architecture](architecture.md) for a high-level overview of how these components fit together.
 
+## Dependency Management
+
+- Declare direct dependencies in `pyproject.toml` with compatible-release
+  constraints (`~=X.Y.Z`), e.g. `typer~=0.29.3`.
+- Only declare packages the code imports directly. Do not list transitive
+  (peer) dependencies just to pin them — `uv.lock` controls resolved versions.
+- Upgrade with `uv lock --upgrade`. Keep the dev formatter versions aligned with
+  the revs in `djdevx/new/templates/prek.toml.j2` so the template-formatting
+  guard tests exercise the real formatters.
+
 ## Project Structure
 
 - **Source layout**: All package code lives under `djdevx/`

@@ -89,7 +89,7 @@ $ djdevx requirement install [OPTIONS]
 
 **Options**:
 
-* `-t, --tool TEXT`: Tool to install (pixi, git, docker). If omitted, prompts.
+* `-t, --tool <str>`: Tool to install (pixi, git, docker). If omitted, prompts.
 * `--dry-run`: Print commands without running them.
 * `-v, --verbose`: Print each command before running it.
 * `--help`: Show this message and exit.
@@ -106,13 +106,13 @@ $ djdevx new [OPTIONS] COMMAND [ARGS]...
 
 **Options**:
 
-* `--project-name TEXT`: The name of the project
-* `--project-description TEXT`: The description of the project
-* `--project-directory PATH`: The directory to initialize the project in
-* `--python-version TEXT`: The minimum python version for the project
+* `--project-name <str>`: The name of the project
+* `--project-description <str>`: The description of the project
+* `--project-directory <path>`: The directory to initialize the project in
+* `--python-version <str>`: The minimum python version for the project
 * `--git-init / --no-git-init`: whether to initialize a git repository in the project directory  [default: git-init]
-* `--profile TEXT`: Path, URL, or name of a profile to install
-* `--answers TEXT`: Path or URL to an answers file for install parameters
+* `--profile <str>`: Path, URL, or name of a profile to install
+* `--answers <str>`: Path or URL to an answers file for install parameters
 * `-v, --verbose`: Show full output of all commands
 * `--help`: Show this message and exit.
 
@@ -147,7 +147,7 @@ $ djdevx profiles create [OPTIONS]
 
 **Options**:
 
-* `-o, --output PATH`: Output file path for the profile (default: ddx-profile.toml)
+* `-o, --output <path>`: Output file path for the profile (default: ddx-profile.toml)
 * `--from-project`: Generate the profile from the current project instead of prompting
 * `--interactive`: Build the profile interactively instead of prompting
 * `--help`: Show this message and exit.
@@ -207,16 +207,16 @@ Install a provider.
 **Usage**:
 
 ```console
-$ djdevx packages add [OPTIONS] [NAME]
+$ djdevx packages add [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Package name to install
+* `name <str>`: Package name to install
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider name
+* `-p, --provider <str>`: Variant/provider name
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -227,16 +227,16 @@ Remove a provider.
 **Usage**:
 
 ```console
-$ djdevx packages remove [OPTIONS] [NAME]
+$ djdevx packages remove [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Package name to remove
+* `name <str>`: Package name to remove
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider to remove
+* `-p, --provider <str>`: Variant/provider to remove
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -281,16 +281,16 @@ Install a provider.
 **Usage**:
 
 ```console
-$ djdevx frameworks add [OPTIONS] [NAME]
+$ djdevx frameworks add [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Framework name to install
+* `name <str>`: Framework name to install
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider name
+* `-p, --provider <str>`: Variant/provider name
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -301,16 +301,16 @@ Remove a provider.
 **Usage**:
 
 ```console
-$ djdevx frameworks remove [OPTIONS] [NAME]
+$ djdevx frameworks remove [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Framework name to remove
+* `name <str>`: Framework name to remove
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider to remove
+* `-p, --provider <str>`: Variant/provider to remove
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -355,16 +355,16 @@ Install a provider.
 **Usage**:
 
 ```console
-$ djdevx features add [OPTIONS] [NAME]
+$ djdevx features add [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Feature name to install
+* `name <str>`: Feature name to install
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider name
+* `-p, --provider <str>`: Variant/provider name
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -375,16 +375,16 @@ Remove a provider.
 **Usage**:
 
 ```console
-$ djdevx features remove [OPTIONS] [NAME]
+$ djdevx features remove [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Feature name to remove
+* `name <str>`: Feature name to remove
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider to remove
+* `-p, --provider <str>`: Variant/provider to remove
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -421,7 +421,7 @@ $ djdevx create app [OPTIONS]
 
 **Options**:
 
-* `--name TEXT`: Application name
+* `--name <str>`: Application name
 * `--help`: Show this message and exit.
 
 ## djdevx create base-model
@@ -436,8 +436,8 @@ $ djdevx create base-model [OPTIONS]
 
 **Options**:
 
-* `--app TEXT`: Target Django app name  [default: core]
-* `--class-name TEXT`: Abstract base model class name  [default: TimeStampedModel]
+* `--app <str>`: Target Django app name  [default: core]
+* `--class-name <str>`: Abstract base model class name  [default: TimeStampedModel]
 * `--help`: Show this message and exit.
 
 ## djdevx create factory-boy
@@ -456,7 +456,7 @@ $ djdevx create factory-boy [OPTIONS]
 
 **Options**:
 
-* `--model TEXT`: Model (app_label.ModelName) to generate a factory boy factory for
+* `--model <list[str]>`: Model (app_label.ModelName) to generate a factory boy factory for
 * `--help`: Show this message and exit.
 
 ## djdevx create seed-command
@@ -478,7 +478,7 @@ $ djdevx create seed-command [OPTIONS]
 
 **Options**:
 
-* `--model TEXT`: Model (app_label.ModelName) to generate a seed management command for
+* `--model <list[str]>`: Model (app_label.ModelName) to generate a seed management command for
 * `--help`: Show this message and exit.
 
 ## djdevx database
@@ -522,16 +522,16 @@ Install a provider.
 **Usage**:
 
 ```console
-$ djdevx database add [OPTIONS] [NAME]
+$ djdevx database add [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Database name to install
+* `name <str>`: Database name to install
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider name
+* `-p, --provider <str>`: Variant/provider name
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -542,16 +542,16 @@ Remove a provider.
 **Usage**:
 
 ```console
-$ djdevx database remove [OPTIONS] [NAME]
+$ djdevx database remove [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Database name to remove
+* `name <str>`: Database name to remove
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider to remove
+* `-p, --provider <str>`: Variant/provider to remove
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -596,16 +596,16 @@ Install a provider.
 **Usage**:
 
 ```console
-$ djdevx cache add [OPTIONS] [NAME]
+$ djdevx cache add [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Cache name to install
+* `name <str>`: Cache name to install
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider name
+* `-p, --provider <str>`: Variant/provider name
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -616,16 +616,16 @@ Remove a provider.
 **Usage**:
 
 ```console
-$ djdevx cache remove [OPTIONS] [NAME]
+$ djdevx cache remove [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Cache name to remove
+* `name <str>`: Cache name to remove
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider to remove
+* `-p, --provider <str>`: Variant/provider to remove
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -670,16 +670,16 @@ Install a provider.
 **Usage**:
 
 ```console
-$ djdevx task-queue add [OPTIONS] [NAME]
+$ djdevx task-queue add [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Task queue name to install
+* `name <str>`: Task queue name to install
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider name
+* `-p, --provider <str>`: Variant/provider name
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -690,16 +690,16 @@ Remove a provider.
 **Usage**:
 
 ```console
-$ djdevx task-queue remove [OPTIONS] [NAME]
+$ djdevx task-queue remove [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Task queue name to remove
+* `name <str>`: Task queue name to remove
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider to remove
+* `-p, --provider <str>`: Variant/provider to remove
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -744,16 +744,16 @@ Install a provider.
 **Usage**:
 
 ```console
-$ djdevx scheduler add [OPTIONS] [NAME]
+$ djdevx scheduler add [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Scheduler name to install
+* `name <str>`: Scheduler name to install
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider name
+* `-p, --provider <str>`: Variant/provider name
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -764,16 +764,16 @@ Remove a provider.
 **Usage**:
 
 ```console
-$ djdevx scheduler remove [OPTIONS] [NAME]
+$ djdevx scheduler remove [OPTIONS] [name]
 ```
 
 **Arguments**:
 
-* `[NAME]`: Scheduler name to remove
+* `name <str>`: Scheduler name to remove
 
 **Options**:
 
-* `-p, --provider TEXT`: Variant/provider to remove
+* `-p, --provider <str>`: Variant/provider to remove
 * `-v, --verbose`: Show full pixi output
 * `--help`: Show this message and exit.
 
@@ -823,12 +823,12 @@ List secrets for the given environment.
 **Usage**:
 
 ```console
-$ djdevx settings secrets list [OPTIONS] ENV:{dev|prod}
+$ djdevx settings secrets list [OPTIONS] {env}
 ```
 
 **Arguments**:
 
-* `ENV:{dev|prod}`: Environment: dev or prod  [required]
+* `env <dev|prod>`: Environment: dev or prod  [required]
 
 **Options**:
 
@@ -841,12 +841,12 @@ Initialize secrets for the given environment.
 **Usage**:
 
 ```console
-$ djdevx settings secrets init [OPTIONS] ENV:{dev|prod}
+$ djdevx settings secrets init [OPTIONS] {env}
 ```
 
 **Arguments**:
 
-* `ENV:{dev|prod}`: Environment: dev or prod  [required]
+* `env <dev|prod>`: Environment: dev or prod  [required]
 
 **Options**:
 
@@ -859,12 +859,12 @@ Verify secrets completeness.
 **Usage**:
 
 ```console
-$ djdevx settings secrets verify [OPTIONS] ENV:{dev|prod}
+$ djdevx settings secrets verify [OPTIONS] {env}
 ```
 
 **Arguments**:
 
-* `ENV:{dev|prod}`: Environment: dev or prod  [required]
+* `env <dev|prod>`: Environment: dev or prod  [required]
 
 **Options**:
 
@@ -897,12 +897,12 @@ List config vars for the given environment.
 **Usage**:
 
 ```console
-$ djdevx settings configs list [OPTIONS] ENV:{dev|prod}
+$ djdevx settings configs list [OPTIONS] {env}
 ```
 
 **Arguments**:
 
-* `ENV:{dev|prod}`: Environment: dev or prod  [required]
+* `env <dev|prod>`: Environment: dev or prod  [required]
 
 **Options**:
 
@@ -915,12 +915,12 @@ Initialize config vars for the given environment.
 **Usage**:
 
 ```console
-$ djdevx settings configs init [OPTIONS] ENV:{dev|prod}
+$ djdevx settings configs init [OPTIONS] {env}
 ```
 
 **Arguments**:
 
-* `ENV:{dev|prod}`: Environment: dev or prod  [required]
+* `env <dev|prod>`: Environment: dev or prod  [required]
 
 **Options**:
 
@@ -933,12 +933,12 @@ Verify config vars completeness.
 **Usage**:
 
 ```console
-$ djdevx settings configs verify [OPTIONS] ENV:{dev|prod}
+$ djdevx settings configs verify [OPTIONS] {env}
 ```
 
 **Arguments**:
 
-* `ENV:{dev|prod}`: Environment: dev or prod  [required]
+* `env <dev|prod>`: Environment: dev or prod  [required]
 
 **Options**:
 
@@ -1374,6 +1374,7 @@ $ djdevx dev scheduler purge [OPTIONS]
 
 * `--help`: Show this message and exit.
 
+
 ## djdevx deployment
 
 Generate deployment manifests
@@ -1421,10 +1422,10 @@ $ djdevx deployment docker-compose generate [OPTIONS]
 
 **Options**:
 
-* `-o, --output PATH`: Output directory for manifests
-* `--domain TEXT`: Domain name for the deployment
-* `--traefik-email TEXT`: Email for Let&#x27;s Encrypt certificates
-* `--cloudflare-token TEXT`: CF_DNS_API_TOKEN for Cloudflare DNS challenge (optional)
+* `-o, --output <path>`: Output directory for manifests
+* `--domain <str>`: Domain name for the deployment
+* `--traefik-email <str>`: Email for Let&#x27;s Encrypt certificates
+* `--cloudflare-token <str>`: CF_DNS_API_TOKEN for Cloudflare DNS challenge (optional)
 * `--help`: Show this message and exit.
 
 ## djdevx deployment docker-compose verify
@@ -1437,5 +1438,5 @@ $ djdevx deployment docker-compose verify [OPTIONS]
 
 **Options**:
 
-* `-o, --output PATH`: Output directory for manifests
+* `-o, --output <path>`: Output directory for manifests
 * `--help`: Show this message and exit.

@@ -1,7 +1,8 @@
 """Create CLI — create Django apps and components."""
 
+from typing import Annotated
+
 import typer
-from typing_extensions import Annotated
 
 from ..utils.console import prompts
 from .app import startapp as _startapp_cmd

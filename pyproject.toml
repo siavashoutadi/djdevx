@@ -8,18 +8,17 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "typer==0.26.8",
-    "jinja2==3.1.6",
-    "pillow==13.0.0",
-    "requests==2.34.2",
-    "tomlkit==0.15.0",
-    "cryptography==50.0.0",
-    "typing-extensions==4.16.0",
-    "pyyaml>=6.0.3",
-    "rich>=13.0",
-    "pydantic[email]>=2.0",
-    "python-dotenv>=1.0",
-    "questionary>=2.0",
+    "typer~=0.29.3",
+    "jinja2~=3.1.6",
+    "pillow~=13.0.0",
+    "requests~=2.34.2",
+    "tomlkit~=0.15.3",
+    "cryptography~=51.0.1",
+    "pyyaml~=6.0.4",
+    "rich~=15.0.0",
+    "pydantic[email]~=2.14.4",
+    "python-dotenv~=1.2.4",
+    "questionary~=2.1.1",
 ]
 
 [project.scripts]
@@ -42,15 +41,14 @@ version-file = "djdevx/_version.py"
 
 [dependency-groups]
 dev = [
-    "prek>=0.4.10",
-    "pytest==9.1.1",
-    "pytest-xdist==3.8.0",
-    "pyyaml==6.0.3",
-    # Pinned to the revs the generated project's prek.toml uses, so the
-    # template-formatting guard tests exercise the real formatters.
-    "djade==1.9.0",
-    "pyupgrade==3.21.2",
-    "django-upgrade==1.30.0",
+    "prek~=0.6.1",
+    "pytest~=9.2.0",
+    "pytest-xdist~=3.9.0",
+    # Kept aligned with the revs the generated project's prek.toml uses, so
+    # the template-formatting guard tests exercise the real formatters.
+    "djade~=1.10.0",
+    "pyupgrade~=3.22.0",
+    "django-upgrade~=1.33.0",
 ]
 
 [tool.pytest.ini_options]

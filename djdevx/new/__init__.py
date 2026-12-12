@@ -2,11 +2,10 @@
 
 import os
 import subprocess
-import typer
-
-from typing import Optional
-from typing_extensions import Annotated
 from pathlib import Path
+from typing import Annotated, Optional
+
+import typer
 
 from djdevx.core.console import NestedStep, print_console
 from ..utils.console import prompts
