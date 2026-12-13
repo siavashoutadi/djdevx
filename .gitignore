@@ -170,4 +170,4 @@ cython_debug/
 
 
 # A directory for AI agents to use for temporary files, logs, and other data. This should not be committed to version control.
-/.ai-agents
+/.agents-workspace
