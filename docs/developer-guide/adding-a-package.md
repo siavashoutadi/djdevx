@@ -55,7 +55,7 @@ the source channel and pixi feature.
 
 ```python
 # PyPI-only package
-PixiPackageSpec("django-tailwind-cli", kind="pypi")
+PixiPackageSpec("django-snakeoil", kind="pypi")
 
 # Dev-only dependency (installed under the "dev" pixi feature)
 PixiPackageSpec("django-debug-toolbar", pixi_feature="dev")
@@ -367,31 +367,44 @@ Key points:
   (`django-htmx`, `django-snakeoil`) — see
   [Lifecycle Hooks](creating-an-installable.md#lifecycle-hooks).
 
-### Touch multiple files (django-tailwind-cli)
+### Touch multiple files
 
 `after_copy_templates()` can edit several files — `_base.html`, `.gitignore`,
-and `Dockerfile` — and `before_pixi_remove()` reverses all three:
+and `Dockerfile` — and `before_pixi_remove()` must reverse every mutation:
 
 ```python
-# djdevx/providers/packages/django_tailwind_cli/__init__.py
-@register
-class DjangoTailwindCliPackage(BasePackage):
-    name: str = "django-tailwind-cli"
-    display_name: str = "Django Tailwind CLI"
-    pixi_packages: list[PixiPackageSpec] = [
-        PixiPackageSpec("django-tailwind-cli", kind="pypi")
-    ]
+GITIGNORE_BLOCK = "\n# my-package\n/static/css/my-package.css\n"
+BUILD_COMMAND = "pixi run --frozen manage.py my_package build && \\"
+COLLECTSTATIC_COMMAND = "pixi run --frozen manage.py collectstatic --noinput && \\"
 
-    def after_copy_templates(self) -> None:
-        self._add_dark_mode_include()
-        self._update_gitignore()
-        self._update_dockerfile()
 
-    def before_pixi_remove(self) -> None:
-        self._remove_dark_mode_include()
-        self._cleanup_gitignore()
-        self._cleanup_dockerfile()
+def after_copy_templates(self, step=None) -> None:
+    self.add_load_tags("my_package")
+    self.add_head_snippet("{% my_package_css %}", before="css/toasts.css")
+    self._update_gitignore()
+    self._update_dockerfile()
+
+def before_pixi_remove(self, step=None) -> None:
+    self.remove_load_tags("my_package")
+    self.remove_head_snippet("{% my_package_css %}")
+    self._cleanup_gitignore()
+    self._cleanup_dockerfile()
 ```
+
+Key points for this pattern:
+
+- Use the `Installable` base-template helpers for every `_base.html` change
+  (see [Base template helpers](creating-an-installable.md#base-template-helpers)).
+  Do not hand-roll `str.replace()` calls: another provider may leave a closing
+  tag inline or add attributes to it, and ad-hoc removal can corrupt markup.
+- Keep load tags in the `{% load %}` line and place head markup with
+  `add_head_snippet(...)`; use `before=` when ordering matters and rely on the
+  `</head>` fallback when the marker is absent.
+- Make file edits exact and idempotent (one named `.gitignore` block, one
+  Dockerfile line) so re-runs are safe and uninstall removes only what this
+  package added.
+- When a Dockerfile command must run before another command, insert it
+  relative to that exact command line instead of appending a loose comment.
 
 ### Cleanup after pixi remove (django-allauth)
 

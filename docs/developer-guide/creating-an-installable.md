@@ -111,7 +111,7 @@ Real-world examples:
 PixiPackageSpec("whitenoise<7")
 
 # PyPI-only package
-PixiPackageSpec("django-tailwind-cli", kind="pypi")
+PixiPackageSpec("django-snakeoil", kind="pypi")
 
 # Dev-only dependency
 PixiPackageSpec("django-debug-toolbar", pixi_feature="dev")
@@ -457,7 +457,7 @@ The most common convention is a **mutate / revert pair**:
 - `before_pixi_remove()` reverses the mutation (regex/string removal).
 
 This is how `django-guardian`, `django-htmx`, `django-snakeoil`,
-`django-tailwind-cli`, the `pwa` feature, and the frameworks all behave.
+the `pwa` feature, and the frameworks all behave.
 
 ### Hook examples
 
