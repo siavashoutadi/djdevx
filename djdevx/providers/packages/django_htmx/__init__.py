@@ -1,10 +1,12 @@
 import re
-from pathlib import Path
 
 from .._base import BasePackage
-from djdevx.utils.templates.load_tags import LoadTagManager
 from djdevx.utils.types.pixi_types import PixiPackageSpec
 from .._registry import register
+
+HTMX_LOAD_TAG = "django_htmx"
+HTMX_SCRIPT = "{% htmx_script %}"
+HTMX_BODY_ATTR = """hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'"""
 
 
 @register
@@ -14,55 +16,50 @@ class DjangoHtmxPackage(BasePackage):
     pixi_packages: list[PixiPackageSpec] = [PixiPackageSpec("django-htmx")]
     skills: list[str] = ["htmx"]
 
-    @property
-    def _base_template_path(self) -> Path:
-        return self.structure.base_template
-
-    def _add_htmx_snippets(self) -> None:
-        path = self._base_template_path
-        content = path.read_text()
-
-        content = LoadTagManager.add_load_tag(content, "django_htmx")
-
-        if "{% htmx_script %}" not in content:
-            content = content.replace(
-                "{% block extra_head %}",
-                "{% htmx_script %}\n    {% block extra_head %}",
-            )
-
-        body_pattern = re.compile(r"(<body[^>]*)>")
-        if "hx-headers=" not in content:
-
-            def add_hx_headers(match: re.Match) -> str:
-                tag = match.group(1)
-                return (
-                    f'{tag} hx-headers=\'{{"X-CSRFToken": "{{{{ csrf_token }}}}"}}\'>'
-                )
-
-            content = body_pattern.sub(add_hx_headers, content)
-
-        path.write_text(content)
-
-    def _remove_htmx_snippets(self) -> None:
-        path = self._base_template_path
-        content = path.read_text()
-
-        content = LoadTagManager.remove_load_tag(content, "django_htmx")
-
-        content = content.replace("{% htmx_script %}\n    ", "")
-        content = content.replace("{% htmx_script %}\n", "")
-        content = content.replace("{% htmx_script %}", "")
-
-        content = re.sub(
-            r'\s+hx-headers=\'{"X-CSRFToken": "{{ csrf_token }}"}\'',
-            "",
-            content,
-        )
-
-        path.write_text(content)
-
     def after_copy_templates(self, step=None) -> None:
-        self._add_htmx_snippets()
+        self.add_load_tags(HTMX_LOAD_TAG)
+        self.add_head_snippet(HTMX_SCRIPT, before="{% block extra_head %}")
+        self._add_hx_headers()
 
     def before_pixi_remove(self, step=None) -> None:
-        self._remove_htmx_snippets()
+        self.remove_head_snippet(HTMX_SCRIPT)
+        self.remove_load_tags(HTMX_LOAD_TAG)
+        self._remove_hx_headers()
+
+    def _add_hx_headers(self) -> None:
+        path = self.structure.base_template
+        if not path.exists():
+            return
+        content = path.read_text()
+        if "hx-headers=" in content:
+            return
+
+        updated = re.sub(
+            r"(<body\b[^>]*)(>)",
+            lambda match: f"{match.group(1)} {HTMX_BODY_ATTR}{match.group(2)}",
+            content,
+            count=1,
+        )
+        if updated != content:
+            path.write_text(updated)
+
+    def _remove_hx_headers(self) -> None:
+        path = self.structure.base_template
+        if not path.exists():
+            return
+        content = path.read_text()
+        updated = re.sub(
+            r"""\s+hx-headers=['"]\{"X-CSRFToken": "\{\{ csrf_token \}\}"\}['"]""",
+            "",
+            content,
+            count=1,
+        )
+        if updated != content:
+            path.write_text(updated)
+
+    # Backward-compatible aliases for existing tests/callers.
+    def _add_htmx_snippets(self) -> None:
+        self.after_copy_templates()
+
+    def _remove_htmx_snippets(self) -> None:
+        self.before_pixi_remove()
