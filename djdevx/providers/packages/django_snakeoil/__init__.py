@@ -1,10 +1,15 @@
 """DjangoSnakeoilPackage — SEO meta tags management."""
 
 from .._base import BasePackage
-from djdevx.utils.templates.load_tags import LoadTagManager
 from djdevx.utils.types.pixi_types import PixiPackageSpec
 from ....installable.models import InstallParam
 from .._registry import register
+
+SNAKEOIL_LOAD_TAG = "snakeoil"
+SNAKEOIL_META = "{% meta %}"
+VIEWPORT_MARKER = (
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+)
 
 
 @register
@@ -72,44 +77,26 @@ class DjangoSnakeoilPackage(BasePackage):
     ]
 
     def after_copy_templates(self, step=None) -> None:
-        self._add_snakeoil_snippets()
+        self.add_load_tags(SNAKEOIL_LOAD_TAG)
+        self._add_meta_tag()
 
     def before_pixi_remove(self, step=None) -> None:
-        self._remove_snakeoil_snippets()
+        self.remove_head_snippet(SNAKEOIL_META)
+        self.remove_load_tags(SNAKEOIL_LOAD_TAG)
 
-    def _add_snakeoil_snippets(self) -> None:
-        base_template_path = self.structure.base_template
-        content = base_template_path.read_text()
-
-        if "{% load snakeoil %}" in content and "{% meta %}" in content:
+    def _add_meta_tag(self) -> None:
+        """Insert {% meta %} after the viewport meta to preserve existing placement."""
+        path = self.structure.base_template
+        if not path.exists():
             return
-
-        content = LoadTagManager.add_load_tag(content, "snakeoil")
-
-        if "{% meta %}" not in content:
-            viewport_marker = (
-                '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+        content = path.read_text()
+        if SNAKEOIL_META in content:
+            return
+        if VIEWPORT_MARKER not in content:
+            # Keep behavior predictable: no viewport marker means we don't guess.
+            return
+        path.write_text(
+            content.replace(
+                VIEWPORT_MARKER, f"{VIEWPORT_MARKER}\n    {SNAKEOIL_META}", 1
             )
-            if viewport_marker in content:
-                content = content.replace(
-                    viewport_marker, viewport_marker + "\n    {% meta %}"
-                )
-
-        base_template_path.write_text(content)
-
-    def _remove_snakeoil_snippets(self) -> None:
-        base_template_path = self.structure.base_template
-        content = base_template_path.read_text()
-
-        content = LoadTagManager.remove_load_tag(content, "snakeoil")
-
-        new_lines = []
-        removed = False
-        for line in content.split("\n"):
-            if "{% meta %}" in line:
-                removed = True
-                continue
-            new_lines.append(line)
-
-        if removed:
-            base_template_path.write_text("\n".join(new_lines))
+        )
