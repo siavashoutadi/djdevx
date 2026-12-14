@@ -161,6 +161,12 @@ by_app = group_models_by_app(chosen, available)
   `templates/` directory to the project
 - Template dirs live under each installable's `templates/` folder, not in a
   central location
+- Never mutate `_base.html` with ad-hoc `str.replace()` calls. Use the
+  `Installable` base-template helpers (`add_load_tags`, `add_head_snippet`,
+  `add_body_snippet`, `add_stylesheet`, `add_script`, and their `remove_*`
+  counterparts) so insertion and removal are idempotent, inline-`</head>`-safe,
+  and byte-for-byte reversible. Shared logic lives in
+  `djdevx/utils/templates/base_html.py`
 - Server-only behavior (instrumentation, ASGI app wrapping) goes in an
   `applications/extensions/<name>.py` module shipped from the installable's
   `templates/applications/extensions/` — never overwrite `applications/asgi.py`

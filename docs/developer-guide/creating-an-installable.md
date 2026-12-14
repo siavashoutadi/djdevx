@@ -476,17 +476,46 @@ def after_copy_templates(self, step: NestedStep | None = None) -> None:
     urllib.request.urlretrieve(self.css_assets[0].url, dest)
     (step.ok if step else print_console.ok)("Downloaded CSS")
 
-    # Modify rendered template
-    base = self.structure.base_template
-    content = base.read_text()
-    content = content.replace("</head>", f'  <link ...>\n</head>')
-    base.write_text(content)
+    # Modify rendered template through the base-template helpers
+    self.add_load_tags("my_package")
+    self.add_stylesheet(
+        f"css/vendor/{self.css_assets[0].filename}", before="css/toasts.css"
+    )
+    self.add_script("js/vendor/my_package.js", location="body")
     (step.ok if step else print_console.ok)("Injected tags into _base.html")
 
 # before_pixi_remove — clean up files that cleanup_files won't touch
 def before_pixi_remove(self, step: NestedStep | None = None) -> None:
+    self.remove_script("js/vendor/my_package.js", location="body")
+    self.remove_stylesheet(f"css/vendor/{self.css_assets[0].filename}")
+    self.remove_load_tags("my_package")
     self.structure.django_settings_dir.joinpath("extra_generated.py").unlink(missing_ok=True)
 ```
+
+### Base template helpers
+
+Never edit `_base.html` with ad-hoc `str.replace()` calls. Use the helpers on
+`Installable` so every provider inserts and removes markup the same way:
+
+| Method | Purpose |
+|--------|---------|
+| `add_load_tags(*tags)` / `remove_load_tags(*tags)` | Merge tags into the existing `{% load %}` line (or create one) and remove them again. |
+| `add_head_snippet(snippet, before=...)` / `remove_head_snippet(snippet)` | Insert a standalone line inside `<head>`. `before` anchors it above a marker such as `css/toasts.css`; if the marker is missing it falls back to `</head>`. |
+| `add_body_snippet(snippet)` / `remove_body_snippet(snippet)` | Insert a standalone line immediately before `</body>`. |
+| `add_stylesheet(href, before=...)` / `remove_stylesheet(href)` | Add/remove a `{% static %}` `<link>` for a project-relative path. |
+| `add_script(src, location="head", module=False)` / `remove_script(...)` | Add/remove a `{% static %}` `<script>` in the head or body; `location` is required to know where to remove it from. |
+
+The helpers live in `djdevx/utils/templates/base_html.py` (`BaseHtml`) and
+guarantee:
+
+- **Idempotency** — adding the same snippet twice is a no-op.
+- **Inline closers** — a `</head>` that shares a line with other markup is
+  split so the snippet still lands inside the element, and removal restores
+  the original bytes.
+- **Exact removal** — only the snippet's own line/substring is removed; the
+  surrounding markup is never deleted.
+- **Round-trip** — add followed by remove restores the generated
+  `_base.html` byte-for-byte.
 
 ### Accessing install context in hooks
 

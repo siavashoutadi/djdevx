@@ -3,7 +3,7 @@
 import inspect
 from functools import cached_property
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import Field
 
@@ -12,6 +12,7 @@ from .ops.format import format_files
 from djdevx.core.paths import ProjectStructure
 from .ops.pixi import PixiOps
 from .peers import sync_on_add, sync_on_remove
+from ..utils.templates.base_html import BaseHtml
 from ..utils.tracking import ProjectTracking
 
 from .ops.scaffold import (
@@ -84,6 +85,78 @@ class Installable(InstallableConfig):
 
     def reset_state(self) -> None:
         self._structure = None
+
+    # ------------------------------------------------------------------
+    # Base template helpers
+    # ------------------------------------------------------------------
+
+    @property
+    def _base_html(self) -> BaseHtml:
+        return BaseHtml(self.structure.base_template)
+
+    def add_load_tags(self, *tags: str) -> None:
+        """Merge ``tags`` into the base template's ``{% load %}`` statement."""
+        self._base_html.add_load_tags(*tags)
+
+    def remove_load_tags(self, *tags: str) -> None:
+        """Remove ``tags`` from the base template's ``{% load %}`` statement."""
+        self._base_html.remove_load_tags(*tags)
+
+    def add_head_snippet(self, snippet: str, *, before: str | None = None) -> None:
+        """Insert ``snippet`` inside the base template's ``<head>``."""
+        self._base_html.add_head(snippet, before=before)
+
+    def remove_head_snippet(self, snippet: str) -> None:
+        """Remove a head snippet added with :meth:`add_head_snippet`."""
+        self._base_html.remove_head(snippet)
+
+    def add_body_snippet(self, snippet: str) -> None:
+        """Insert ``snippet`` before the base template's ``</body>``."""
+        self._base_html.add_body(snippet)
+
+    def remove_body_snippet(self, snippet: str) -> None:
+        """Remove a body snippet added with :meth:`add_body_snippet`."""
+        self._base_html.remove_body(snippet)
+
+    def add_stylesheet(self, href: str, *, before: str | None = None) -> None:
+        """Inject a stylesheet ``<link>`` for a project-relative static path."""
+        self._base_html.add_head(BaseHtml.stylesheet_tag(href), before=before)
+
+    def remove_stylesheet(self, href: str) -> None:
+        """Remove a stylesheet ``<link>`` added with :meth:`add_stylesheet`."""
+        self._base_html.remove_head(BaseHtml.stylesheet_tag(href))
+
+    def add_script(
+        self,
+        src: str,
+        *,
+        location: Literal["head", "body"] = "head",
+        module: bool = False,
+    ) -> None:
+        """Inject a ``<script>`` for a project-relative static path."""
+        snippet = BaseHtml.script_tag(src, module=module)
+        if location == "head":
+            self._base_html.add_head(snippet)
+        elif location == "body":
+            self._base_html.add_body(snippet)
+        else:
+            raise ValueError(f"Unknown script location: {location!r}")
+
+    def remove_script(
+        self,
+        src: str,
+        *,
+        location: Literal["head", "body"] = "head",
+        module: bool = False,
+    ) -> None:
+        """Remove a ``<script>`` added with :meth:`add_script`."""
+        snippet = BaseHtml.script_tag(src, module=module)
+        if location == "head":
+            self._base_html.remove_head(snippet)
+        elif location == "body":
+            self._base_html.remove_body(snippet)
+        else:
+            raise ValueError(f"Unknown script location: {location!r}")
 
     # ------------------------------------------------------------------
     # Lifecycle — add / remove
