@@ -613,35 +613,16 @@ class PWAFeature(BaseFeature):
     # ------------------------------------------------------------------
 
     def _update_base_html(self) -> None:
-        base_path = self.structure.base_template
-        content = base_path.read_text()
+        manifest_link = '<link rel="manifest" href="/manifest.json">'
+        apple_splash_include = "{% include 'apple_splash.html' %}"
+        self.add_head_snippet(manifest_link)
 
-        if 'rel="manifest"' in content:
-            return
-
-        manifest_link = '  <link rel="manifest" href="/manifest.json">'
         splash_path = self.structure.root / "templates" / "apple_splash.html"
         if splash_path.exists():
-            replacement = (
-                f"{manifest_link}\n  {{% include 'apple_splash.html' %}}\n  </head>"
-            )
-        else:
-            replacement = f"{manifest_link}\n  </head>"
-
-        content = content.replace("</head>", replacement)
-        base_path.write_text(content)
+            self.add_head_snippet(apple_splash_include)
 
     def _remove_from_base_html(self) -> None:
-        base_path = self.structure.base_template
-        if not base_path.exists():
-            return
-        content = base_path.read_text()
-
-        lines = content.splitlines(keepends=True)
-        filtered = [
-            line
-            for line in lines
-            if 'rel="manifest" href="/manifest.json"' not in line
-            and '{% include "apple_splash.html" %}' not in line
-        ]
-        base_path.write_text("".join(filtered))
+        manifest_link = '<link rel="manifest" href="/manifest.json">'
+        apple_splash_include = "{% include 'apple_splash.html' %}"
+        self.remove_head_snippet(apple_splash_include)
+        self.remove_head_snippet(manifest_link)
