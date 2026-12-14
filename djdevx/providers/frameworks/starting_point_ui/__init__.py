@@ -1,8 +1,10 @@
-import re
 from pathlib import Path
 
 from .._base import BaseFramework
 from .._registry import register
+
+STARTING_POINT_JS = "js/vendor/starting-point.js"
+STARTING_POINT_IMPORT = '@import "./starting-point.css";'
 
 
 @register
@@ -37,17 +39,11 @@ class StartingPointUIFramework(BaseFramework):
             self._input_css_path.parent.mkdir(parents=True, exist_ok=True)
             self._input_css_path.write_text("/* input.css */\n")
         content = self._input_css_path.read_text()
-        if '@import "./starting-point.css";' not in content:
-            content = '@import "./starting-point.css";\n' + content
+        if STARTING_POINT_IMPORT not in content:
+            content = f"{STARTING_POINT_IMPORT}\n{content}"
             self._input_css_path.write_text(content)
 
-        path = self._base_template_path
-        if path.exists():
-            template = path.read_text()
-            if "starting-point.js" not in template:
-                tag = "<script src=\"{% static 'js/vendor/starting-point.js' %}\"></script>"
-                template = template.replace("</body>", f"    {tag}\n  </body>")
-                path.write_text(template)
+        self.add_script(STARTING_POINT_JS, location="body")
 
     def before_pixi_remove(self, step=None) -> None:
         self._css_path.unlink(missing_ok=True)
@@ -55,12 +51,7 @@ class StartingPointUIFramework(BaseFramework):
 
         if self._input_css_path.exists():
             content = self._input_css_path.read_text()
-            content = content.replace('@import "./starting-point.css";\n', "")
+            content = content.replace(f"{STARTING_POINT_IMPORT}\n", "")
             self._input_css_path.write_text(content)
 
-        path = self._base_template_path
-        if path.exists():
-            template = path.read_text()
-            tag = "<script src=\"{% static 'js/vendor/starting-point.js' %}\"></script>"
-            template = re.sub(r"\s*" + re.escape(tag) + r"\s*\n?", "", template)
-            path.write_text(template)
+        self.remove_script(STARTING_POINT_JS, location="body")
